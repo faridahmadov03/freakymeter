@@ -1,0 +1,330 @@
+<!DOCTYPE html>
+
+<html lang="de">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>check</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&display=swap" rel="stylesheet"/>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+```
+html, body {
+  min-height: 100%;
+  height: 100%;
+}
+
+body {
+  background: #000;
+  font-family: 'Inter', sans-serif;
+  color: #fff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  -webkit-text-size-adjust: 100%;
+}
+
+#blur-bg {
+  position: fixed;
+  inset: 0;
+  backdrop-filter: blur(10px) brightness(0.4);
+  -webkit-backdrop-filter: blur(10px) brightness(0.4);
+  z-index: 10;
+  transition: opacity 0.5s ease;
+}
+#blur-bg.hidden { opacity: 0; pointer-events: none; }
+
+#age-modal {
+  position: fixed;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 20;
+  transition: opacity 0.4s ease;
+  padding: 24px;
+}
+#age-modal.hidden { opacity: 0; pointer-events: none; }
+
+.modal-box {
+  background: #111;
+  border: 1px solid #222;
+  border-radius: 16px;
+  padding: 40px 32px 36px;
+  width: 100%;
+  max-width: 380px;
+  text-align: center;
+}
+
+.modal-question {
+  font-size: 1.1rem;
+  font-weight: 600;
+  margin-bottom: 32px;
+  color: #fff;
+  line-height: 1.4;
+}
+
+.modal-buttons {
+  display: flex;
+  gap: 10px;
+}
+
+.btn {
+  flex: 1;
+  padding: 13px 0;
+  border: none;
+  border-radius: 10px;
+  font-family: 'Inter', sans-serif;
+  font-size: 0.9rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: opacity 0.15s ease;
+  -webkit-tap-highlight-color: transparent;
+}
+.btn:active { opacity: 0.7; }
+
+.btn-yes {
+  background: #e07020;
+  color: #000;
+}
+
+.btn-no {
+  background: #1a1a1a;
+  color: #555;
+  border: 1px solid #2a2a2a;
+}
+
+#blocked-screen {
+  position: fixed;
+  inset: 0;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  z-index: 30;
+  background: #000;
+}
+#blocked-screen.show { display: flex; }
+
+.blocked-text {
+  font-size: 0.95rem;
+  color: #444;
+}
+
+#main-content {
+  position: relative;
+  z-index: 5;
+  text-align: center;
+  padding: 32px 28px;
+  opacity: 0;
+  transition: opacity 0.6s ease 0.2s;
+  width: 100%;
+  max-width: 480px;
+}
+#main-content.show { opacity: 1; }
+
+.main-question {
+  font-size: clamp(1.2rem, 4vw, 1.7rem);
+  font-weight: 600;
+  margin-bottom: 52px;
+  color: #fff;
+  line-height: 1.35;
+}
+
+/* Slider */
+.slider-wrapper {
+  width: 100%;
+  padding: 0 2px;
+}
+
+.slider-track-container {
+  position: relative;
+  height: 4px;
+  border-radius: 100px;
+  background: #1e1e1e;
+  margin-bottom: 14px;
+}
+
+.slider-fill {
+  position: absolute;
+  left: 0;
+  top: 0;
+  height: 100%;
+  border-radius: 100px;
+  background: #e07020;
+  pointer-events: none;
+}
+
+input[type=range] {
+  -webkit-appearance: none;
+  appearance: none;
+  position: absolute;
+  top: 50%;
+  left: 0;
+  transform: translateY(-50%);
+  width: 100%;
+  height: 28px;
+  background: transparent;
+  cursor: pointer;
+  z-index: 2;
+  margin: 0;
+  padding: 0;
+}
+
+input[type=range]:focus { outline: none; }
+
+input[type=range]::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.6);
+}
+
+input[type=range]::-moz-range-thumb {
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: #fff;
+  border: none;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.6);
+}
+
+input[type=range]::-ms-thumb {
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: #fff;
+}
+
+input[type=range]::-webkit-slider-runnable-track {
+  background: transparent;
+  height: 4px;
+}
+
+input[type=range]::-moz-range-track {
+  background: transparent;
+  height: 4px;
+}
+
+.slider-labels {
+  display: flex;
+  justify-content: space-between;
+  font-size: 0.72rem;
+  color: #3a3a3a;
+}
+
+.value-number {
+  margin-top: 52px;
+  font-size: clamp(4.5rem, 16vw, 6.5rem);
+  font-weight: 600;
+  line-height: 1;
+  color: #e07020;
+}
+
+/* Confirm button */
+.confirm-btn {
+  margin-top: 48px;
+  padding: 14px 48px;
+  background: #e07020;
+  color: #000;
+  border: none;
+  border-radius: 10px;
+  font-family: 'Inter', sans-serif;
+  font-size: 0.95rem;
+  font-weight: 600;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition: opacity 0.15s ease;
+}
+.confirm-btn:active { opacity: 0.7; }
+
+/* Result text */
+#result-text {
+  margin-top: 28px;
+  font-size: 1rem;
+  font-weight: 600;
+  color: #fff;
+  min-height: 1.4em;
+  opacity: 0;
+  transition: opacity 0.4s ease;
+}
+#result-text.show { opacity: 1; }
+```
+
+  </style>
+</head>
+<body>
+
+  <div id="blur-bg"></div>
+
+  <div id="age-modal">
+    <div class="modal-box">
+      <p class="modal-question">Please confirm that you are over 18</p>
+      <div class="modal-buttons">
+        <button class="btn btn-yes" onclick="enterSite()">I'm over 18</button>
+        <button class="btn btn-no" onclick="blockSite()">I'm under 18</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="blocked-screen">
+    <p class="blocked-text">You are not allowed to access this site.</p>
+  </div>
+
+  <div id="main-content">
+    <p class="main-question">How freaky are you today — from 1 to 10?</p>
+
+```
+<div class="slider-wrapper">
+  <div class="slider-track-container">
+    <div class="slider-fill" id="slider-fill"></div>
+    <input type="range" id="freaky-slider" min="1" max="10" value="5" step="1" oninput="updateSlider(this.value)"/>
+  </div>
+  <div class="slider-labels"><span>1</span><span>10</span></div>
+</div>
+
+<div class="value-number" id="value-number">5</div>
+
+<button class="confirm-btn" onclick="confirm()">Bestätigen</button>
+
+<div id="result-text"></div>
+```
+
+  </div>
+
+  <script>
+    function enterSite() {
+      document.getElementById('age-modal').classList.add('hidden');
+      document.getElementById('blur-bg').classList.add('hidden');
+      document.getElementById('main-content').classList.add('show');
+      updateSlider(5);
+    }
+
+    function blockSite() {
+      document.getElementById('age-modal').classList.add('hidden');
+      document.getElementById('blur-bg').classList.add('hidden');
+      document.getElementById('blocked-screen').classList.add('show');
+    }
+
+    function updateSlider(val) {
+      const pct = ((val - 1) / 9) * 100;
+      document.getElementById('slider-fill').style.width = pct + '%';
+      document.getElementById('value-number').textContent = val;
+      document.getElementById('result-text').classList.remove('show');
+    }
+
+    function confirm() {
+      const val = parseInt(document.getElementById('freaky-slider').value);
+      const el = document.getElementById('result-text');
+      el.textContent = val >= 8 ? 'DAMN SCHICK FUSS' : '';
+      if (val >= 8) el.classList.add('show');
+    }
+
+    updateSlider(5);
+  </script>
+
+</body>
+</html>
